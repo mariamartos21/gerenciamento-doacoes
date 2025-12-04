@@ -1,0 +1,29 @@
+package com.gerenciamento_doacoes.doacoes.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.SuperBuilder;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+
+@Entity
+@PrimaryKeyJoinColumn(name = "id") 
+@Data
+@EqualsAndHashCode(callSuper = true)
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+
+public class PessoaComum extends Usuario {
+    
+    @Column(unique = true)
+    private String cpf; 
+    
+    private String nome; 
+    
+    private String genero; 
+    
+    private LocalDate dataNascimento; 
+}

@@ -1,0 +1,10 @@
+# Arquivos de compilação do Maven
+/target/
+
+# Credenciais do Banco de Dados
+# O arquivo application.properties contém o usuário e senha do MySQL,
+# que NÃO devem ser enviados ao GitHub.
+application.properties
+
+# Logs do Spring Boot (Opcional, mas recomendado)
+*.log

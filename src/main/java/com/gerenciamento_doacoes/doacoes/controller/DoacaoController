@@ -1,0 +1,71 @@
+package com.gerenciamento_doacoes.doacoes.controller;
+
+import com.gerenciamento_doacoes.doacoes.model.Doacao;
+import com.gerenciamento_doacoes.doacoes.service.DoacaoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/doacoes") // End-point principal (Requisito de End-points)
+public class DoacaoController {
+
+    @Autowired
+    private DoacaoService doacaoService;
+
+    // 1. Consultar todos (GET - Requisito CRUD)
+    @GetMapping
+    public List<Doacao> consultarTodos() {
+        return doacaoService.listarTodas();
+    }
+
+    // 2. Consultar por ID (GET/{id} - Requisito CRUD)
+    @GetMapping("/{id}")
+    public ResponseEntity<Doacao> consultarPorId(@PathVariable Integer id) {
+        return doacaoService.buscarPorId(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // 3. Inserir (POST - Requisito CRUD)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED) // Retorna código 201
+    public Doacao inserir(@RequestBody Doacao novaDoacao) {
+        return doacaoService.salvar(novaDoacao);
+    }
+
+    // 4. Atualizar (PUT - Requisito CRUD)
+    @PutMapping("/{id}")
+    public ResponseEntity<Doacao> atualizar(@PathVariable Integer id, @RequestBody Doacao doacaoDetalhes) {
+        try {
+            Doacao doacaoAtualizada = doacaoService.atualizar(id, doacaoDetalhes);
+            return ResponseEntity.ok(doacaoAtualizada);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build(); // Retorna código 404
+        }
+    }
+
+    // 5. Deletar (DELETE - Requisito CRUD)
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT) // Retorna código 204
+    public void deletar(@PathVariable Integer id) {
+        doacaoService.deletar(id);
+    }
+
+    // NOVO ENDPOINT DE BUSCA CUSTOMIZADA
+    // Exemplo: GET /doacoes/buscar?tipoRecurso=roupa
+    @GetMapping("/buscar")
+    public ResponseEntity<List<Doacao>> buscarPorTipoRecurso(
+            @RequestParam(required = true) String tipoRecurso) {
+        
+        List<Doacao> doacoes = doacaoService.buscarPorTipoRecurso(tipoRecurso);
+        
+        if (doacoes.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(doacoes);
+    }
+}

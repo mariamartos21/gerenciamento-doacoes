@@ -1,0 +1,48 @@
+package com.gerenciamento_doacoes.doacoes.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+
+public class RequisicaoDoacao {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id; 
+    
+    private String titulo; 
+    
+    private String tipoRecurso; 
+    
+    private BigDecimal quantidadeNecessaria; 
+    
+    private BigDecimal quantidadeArrecadada; 
+    
+    private String prioridade; 
+    
+    private String descricao; 
+    
+    @Column(name = "datacriacao")
+    private LocalDateTime dataCriacao; 
+    
+    private LocalDate dataLimite; 
+
+    // Relacionamento N:1 (ong_id) - Uma requisição é feita por uma ONG
+    @ManyToOne
+    @JoinColumn(name = "ong_id")
+    private ONG criadaPorONG;
+
+    // Relacionamento 1:1 (endereco_id) - Endereço para onde o item deve ser entregue
+    @OneToOne
+    @JoinColumn(name = "endereco_id")
+    private Endereco localDeEntrega;
+}

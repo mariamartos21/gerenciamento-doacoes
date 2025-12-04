@@ -1,0 +1,63 @@
+package com.gerenciamento_doacoes.doacoes.service;
+
+import com.gerenciamento_doacoes.doacoes.model.Empresa;
+import com.gerenciamento_doacoes.doacoes.repository.EmpresaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class EmpresaService {
+
+    @Autowired
+    private EmpresaRepository empresaRepository;
+
+    // 1. Inserir / Salvar (Create)
+    public Empresa salvar(Empresa empresa) {
+        return empresaRepository.save(empresa);
+    }
+
+    // 2. Buscar por ID (Read)
+    public Optional<Empresa> buscarPorId(Integer id) {
+        return empresaRepository.findById(id);
+    }
+
+    // 3. Buscar Todos (Read All)
+    public List<Empresa> buscarTodos() {
+        return empresaRepository.findAll();
+    }
+    
+    // 4. Atualizar (Update)
+    public Empresa atualizar(Integer id, Empresa empresaDetalhes) {
+        Optional<Empresa> empresaExistente = empresaRepository.findById(id);
+        if (empresaExistente.isPresent()) {
+            Empresa empresa = empresaExistente.get();
+            // Lógica para transferir detalhes:
+            empresa.setNomeFantasia(empresaDetalhes.getNomeFantasia());
+            empresa.setRazaoSocial(empresaDetalhes.getRazaoSocial());
+            // ... adicionar outros campos de Empresa e Usuario ...
+            
+            return empresaRepository.save(empresa);
+        }
+        return null; // Em um sistema real, você lançaria uma exceção NotFound
+    }
+    
+    // 5. Deletar (Delete)
+    public void deletar(Integer id) {
+        empresaRepository.deleteById(id);
+    }
+    
+    // --- Busca Customizada (Requisito do Projeto) ---
+    
+    public List<Empresa> buscarPorNomeOuRazaoSocial(String termo) {
+        List<Empresa> resultados = empresaRepository.findByNomeFantasiaContainingIgnoreCase(termo);
+
+        if (resultados.isEmpty()) {
+            resultados = empresaRepository.findByRazaoSocialContainingIgnoreCase(termo);
+        }
+        
+        return resultados;
+    }
+}

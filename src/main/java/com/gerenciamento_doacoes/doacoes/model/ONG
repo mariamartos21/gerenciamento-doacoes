@@ -1,0 +1,31 @@
+package com.gerenciamento_doacoes.doacoes.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.SuperBuilder;
+import java.util.Optional;
+import lombok.AllArgsConstructor; 
+import lombok.ToString; 
+
+@Entity
+@PrimaryKeyJoinColumn(name = "id")
+@Data
+@EqualsAndHashCode(callSuper = true)
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor 
+@ToString(callSuper = true)
+
+public class ONG extends Usuario {
+    
+    private String razaoSocial; 
+    
+    private String nomeFantasia; 
+    
+    @Column(unique = true)
+    private String cnpj; 
+    
+    private String areaAtuacao; 
+}

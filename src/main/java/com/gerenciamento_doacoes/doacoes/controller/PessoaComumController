@@ -1,0 +1,70 @@
+package com.gerenciamento_doacoes.doacoes.controller;
+
+import com.gerenciamento_doacoes.doacoes.model.PessoaComum;
+import com.gerenciamento_doacoes.doacoes.service.PessoaComumService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/pessoas") // Rota que o Postman/Insomnia usará: http://localhost:8080/pessoas
+public class PessoaComumController {
+
+    @Autowired
+    private PessoaComumService pessoaComumService;
+
+    @PostMapping // Mapeia para POST /pessoas
+    public ResponseEntity<PessoaComum> cadastrarPessoaComum(@RequestBody PessoaComum pessoaComum) {
+        PessoaComum novaPessoa = pessoaComumService.salvar(pessoaComum);
+        return new ResponseEntity<>(novaPessoa, HttpStatus.CREATED);
+    }
+    
+    // GET /pessoas (Buscar Todos)
+    @GetMapping
+    public List<PessoaComum> buscarTodos() {
+        return pessoaComumService.buscarTodos();
+    }
+
+    // GET /pessoas/{id} (Buscar por ID)
+    @GetMapping("/{id}")
+    public ResponseEntity<PessoaComum> buscarPorId(@PathVariable Integer id) {
+        Optional<PessoaComum> pessoa = pessoaComumService.buscarPorId(id);
+        return pessoa.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // PUT /pessoas/{id} (Atualizar)
+    @PutMapping("/{id}")
+    public ResponseEntity<PessoaComum> atualizar(@PathVariable Integer id, @RequestBody PessoaComum pessoaComumDetalhes) {
+        PessoaComum pessoaAtualizada = pessoaComumService.atualizar(id, pessoaComumDetalhes);
+        if (pessoaAtualizada != null) {
+            return ResponseEntity.ok(pessoaAtualizada);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    // DELETE /pessoas/{id} (Deletar)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable Integer id) {
+        pessoaComumService.deletar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/buscar/cpf")
+    public ResponseEntity<List<PessoaComum>> buscarPorCpf(
+            @RequestParam(required = true) String cpf) {
+
+        List<PessoaComum> resultados = pessoaComumService.buscarPorCpf(cpf);
+
+        if (resultados.isEmpty()) {
+            // Retorna 204 No Content se a lista estiver vazia
+            return ResponseEntity.noContent().build();
+        }
+        // Retorna 200 OK com os resultados
+        return ResponseEntity.ok(resultados);
+    }
+    
+}

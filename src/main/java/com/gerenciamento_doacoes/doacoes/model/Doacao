@@ -1,0 +1,48 @@
+package com.gerenciamento_doacoes.doacoes.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+
+public class Doacao {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id; 
+
+    private String tipoRecurso; 
+    
+    private String unidade; 
+    
+    private BigDecimal quantidade; 
+
+    @Column(name = "datadoacao")
+    private LocalDateTime dataDoacao; 
+    
+    private String status; 
+    
+    private String observacao; 
+
+    // Relacionamento N:1 (usuario_id) - Quem realiza a doação (PessoaComum ou Empresa)
+    @ManyToOne
+    @JoinColumn(name = "usuario_id") // Nome da coluna no B
+    private Usuario realizadaPor;
+
+    // Relacionamento 1:1 (endereco_id) - Local da Coleta
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "endereco_id")
+    private Endereco temLocalColeta;
+
+    // Relacionamento N:1 (requisicao_id) - Se atende alguma requisição
+    @ManyToOne
+    @JoinColumn(name = "requisicao_id")
+    private RequisicaoDoacao atendeRequisicao;
+}

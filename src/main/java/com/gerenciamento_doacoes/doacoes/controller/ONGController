@@ -1,0 +1,70 @@
+package com.gerenciamento_doacoes.doacoes.controller;
+
+import com.gerenciamento_doacoes.doacoes.model.ONG;
+import com.gerenciamento_doacoes.doacoes.service.ONGService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/ongs")
+public class ONGController {
+
+    @Autowired
+    private ONGService ongService;
+
+    // POST /ongs (Criar)
+    @PostMapping
+    public ResponseEntity<ONG> salvar(@RequestBody ONG ong) {
+        ONG novaONG = ongService.salvar(ong);
+        return new ResponseEntity<>(novaONG, HttpStatus.CREATED);
+    }
+
+    // GET /ongs (Buscar Todos)
+    @GetMapping
+    public List<ONG> buscarTodos() {
+        return ongService.buscarTodos();
+    }
+
+    // GET /ongs/{id} (Buscar por ID)
+    @GetMapping("/{id}")
+    public ResponseEntity<ONG> buscarPorId(@PathVariable Integer id) {
+        Optional<ONG> ong = ongService.buscarPorId(id);
+        return ong.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // PUT /ongs/{id} (Atualizar)
+    @PutMapping("/{id}")
+    public ResponseEntity<ONG> atualizar(@PathVariable Integer id, @RequestBody ONG ongDetalhes) {
+        ONG ongAtualizada = ongService.atualizar(id, ongDetalhes);
+        if (ongAtualizada != null) {
+            return ResponseEntity.ok(ongAtualizada);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    // DELETE /ongs/{id} (Deletar)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable Integer id) {
+        ongService.deletar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // NOVO ENDPOINT DE BUSCA CUSTOMIZADA
+    // Exemplo: GET /ongs/buscar?termo=CriancaFeliz
+    @GetMapping("/buscar")
+    public ResponseEntity<List<ONG>> buscarPorTermo(
+            @RequestParam(required = true) String termo) {
+        
+        List<ONG> ongs = ongService.buscarPorNomeOuRazaoSocial(termo);
+        
+        if (ongs.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(ongs);
+    }
+}

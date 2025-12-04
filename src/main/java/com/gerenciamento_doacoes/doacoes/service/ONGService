@@ -1,0 +1,72 @@
+package com.gerenciamento_doacoes.doacoes.service;
+
+import com.gerenciamento_doacoes.doacoes.model.ONG;
+import com.gerenciamento_doacoes.doacoes.repository.ONGRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.List;
+import java.util.Optional; 
+
+@Service
+public class ONGService {
+
+    @Autowired
+    private ONGRepository ongRepository;
+
+    // 1. Inserir / Salvar
+    public ONG salvar(ONG ong) {
+        return ongRepository.save(ong);
+    }
+    
+    // 2. Buscar por ID
+    public Optional<ONG> buscarPorId(Integer id) {
+        return ongRepository.findById(id);
+    }
+    
+    // 3. Buscar Todos
+    public List<ONG> buscarTodos() {
+        return ongRepository.findAll();
+    }
+
+    // 4. Atualizar (Update)
+    public ONG atualizar(Integer id, ONG ongDetalhes) {
+        // ... (Implementação de atualização similar à de Empresa) ...
+        Optional<ONG> ongExistente = ongRepository.findById(id);
+        if (ongExistente.isPresent()) {
+            ONG ong = ongExistente.get();
+            
+            // Atualizar campos específicos de ONG
+            ong.setNomeFantasia(ongDetalhes.getNomeFantasia());
+            ong.setRazaoSocial(ongDetalhes.getRazaoSocial());
+            ong.setCnpj(ongDetalhes.getCnpj());
+            ong.setAreaAtuacao(ongDetalhes.getAreaAtuacao());
+            
+            // Atualizar campos da classe pai Usuario
+            ong.setEmail(ongDetalhes.getEmail());
+            ong.setTelefone(ongDetalhes.getTelefone());
+            
+            return ongRepository.save(ong);
+        }
+        return null;
+    }
+    
+    // 5. Deletar (Delete)
+    public void deletar(Integer id) {
+        ongRepository.deleteById(id);
+    }
+
+    public List<ONG> buscarPorNomeOuRazaoSocial(String termo) {
+        // Opção 1: Busca por Nome Fantasia
+        List<ONG> resultados = ongRepository.findByNomeFantasiaContainingIgnoreCase(termo);
+
+        // Opção 2: Se não encontrar, tenta buscar por Razão Social
+        if (resultados.isEmpty()) {
+            resultados = ongRepository.findByRazaoSocialContainingIgnoreCase(termo);
+        }
+        
+        return resultados;
+    }
+    
+}

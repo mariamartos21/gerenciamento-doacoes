@@ -1,0 +1,69 @@
+package com.gerenciamento_doacoes.doacoes.controller;
+
+import com.gerenciamento_doacoes.doacoes.model.Empresa;
+import com.gerenciamento_doacoes.doacoes.service.EmpresaService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/empresas")
+public class EmpresaController {
+
+    @Autowired
+    private EmpresaService empresaService;
+
+    // POST /empresas (Cria/Insere)
+    @PostMapping
+    public ResponseEntity<Empresa> salvar(@RequestBody Empresa empresa) {
+        Empresa novaEmpresa = empresaService.salvar(empresa);
+        return new ResponseEntity<>(novaEmpresa, HttpStatus.CREATED);
+    }
+
+    // PUT /empresas/{id} (Atualiza)
+    @PutMapping("/{id}")
+    public ResponseEntity<Empresa> atualizar(@PathVariable Integer id, @RequestBody Empresa empresaDetalhes) {
+        Empresa empresaAtualizada = empresaService.atualizar(id, empresaDetalhes);
+        if (empresaAtualizada != null) {
+            return ResponseEntity.ok(empresaAtualizada);
+        }
+        return ResponseEntity.notFound().build();
+    }
+    
+    // DELETE /empresas/{id} (Deleta)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable Integer id) {
+        empresaService.deletar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // GET /empresas/{id} (Busca por ID)
+    @GetMapping("/{id}")
+    public ResponseEntity<Empresa> buscarPorId(@PathVariable Integer id) {
+        Optional<Empresa> empresa = empresaService.buscarPorId(id);
+        return empresa.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // GET /empresas (Busca Todos)
+    @GetMapping
+    public List<Empresa> buscarTodos() {
+        return empresaService.buscarTodos();
+    }
+
+    // GET /empresas/buscar?termo=NomeOuRazaoSocial (Busca Customizada)
+    @GetMapping("/buscar")
+    public ResponseEntity<List<Empresa>> buscarPorTermo(
+            @RequestParam(required = true) String termo) {
+        
+        List<Empresa> empresas = empresaService.buscarPorNomeOuRazaoSocial(termo);
+        
+        if (empresas.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(empresas);
+    }
+}

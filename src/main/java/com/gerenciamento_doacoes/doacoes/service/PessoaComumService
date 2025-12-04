@@ -1,0 +1,78 @@
+// src/main/java/.../service/PessoaComumService.java
+
+package com.gerenciamento_doacoes.doacoes.service;
+
+import com.gerenciamento_doacoes.doacoes.model.PessoaComum;
+import com.gerenciamento_doacoes.doacoes.model.Usuario;
+import com.gerenciamento_doacoes.doacoes.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Service
+public class PessoaComumService {
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    // 1. INSERIR (Create)
+    public PessoaComum salvar(PessoaComum pessoaComum) {
+        return usuarioRepository.save(pessoaComum);
+    }
+
+    // 2. BUSCAR POR ID (Read)
+    public Optional<PessoaComum> buscarPorId(Integer id) {
+        Optional<Usuario> usuario = usuarioRepository.findById(id);
+
+        if (usuario.isPresent() && usuario.get() instanceof PessoaComum) {
+            return Optional.of((PessoaComum) usuario.get());
+        }
+        return Optional.empty();
+    }
+    
+    // 3. BUSCAR TODOS (Read All)
+    public List<PessoaComum> buscarTodos() {
+        // Filtra todos os usuários e retorna apenas instâncias de PessoaComum
+        return usuarioRepository.findAll().stream()
+                .filter(u -> u instanceof PessoaComum)
+                .map(u -> (PessoaComum) u)
+                .collect(Collectors.toList());
+    }
+
+    // 4. ATUALIZAR (Update)
+    public PessoaComum atualizar(Integer id, PessoaComum pessoaComumDetalhes) {
+        Optional<PessoaComum> pessoaExistente = buscarPorId(id);
+        
+        if (pessoaExistente.isPresent()) {
+            PessoaComum pessoa = pessoaExistente.get();
+            
+            // Atualizar campos da classe PessoaComum
+            pessoa.setNome(pessoaComumDetalhes.getNome());
+            pessoa.setCpf(pessoaComumDetalhes.getCpf());
+            pessoa.setDataNascimento(pessoaComumDetalhes.getDataNascimento());
+            pessoa.setGenero(pessoaComumDetalhes.getGenero());
+
+            // Atualizar campos da classe pai Usuario (email, senha, etc.)
+            pessoa.setEmail(pessoaComumDetalhes.getEmail());
+            pessoa.setTelefone(pessoaComumDetalhes.getTelefone());
+            // Não deve atualizar a senha diretamente aqui, use um endpoint específico
+            
+            return usuarioRepository.save(pessoa);
+        }
+        return null; // Lançar uma exceção em um projeto real
+    }
+
+    // 5. DELETAR (Delete)
+    public void deletar(Integer id) {
+        usuarioRepository.deleteById(id);
+    }
+    s
+    public List<PessoaComum> buscarPorCpf(String cpf) {
+        return buscarTodos().stream()
+                .filter(p -> p.getCpf().equalsIgnoreCase(cpf))
+                .collect(Collectors.toList());
+    }
+}

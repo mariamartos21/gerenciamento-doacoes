@@ -1,0 +1,15 @@
+package com.gerenciamento_doacoes.doacoes.repository;
+
+import com.gerenciamento_doacoes.doacoes.model.ONG;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ONGRepository extends JpaRepository<ONG, Integer> {
+    
+    List<ONG> findByNomeFantasiaContainingIgnoreCase(String nomeFantasia);
+
+    List<ONG> findByRazaoSocialContainingIgnoreCase(String razaoSocial);
+}s

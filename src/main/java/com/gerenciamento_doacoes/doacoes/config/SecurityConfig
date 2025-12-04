@@ -1,0 +1,28 @@
+package com.gerenciamento_doacoes.doacoes.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+
+@Configuration
+@EnableWebSecurity // Garante que a segurança está ativada, mas será sobrescrita
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // Desabilita a proteção CSRF (necessário para testes POST/PUT/DELETE via Postman/PowerShell)
+        http.csrf(csrf -> csrf.disable());
+
+        // Configura a autorização: permite acesso a *qualquer* requisição para *qualquer* URL
+        http.authorizeHttpRequests(authz -> authz
+            .anyRequest().permitAll()
+        );
+        
+        // Desabilita o pop-up de login básico (HTTP Basic)
+        http.httpBasic(httpBasic -> httpBasic.disable());
+
+        return http.build();
+    }
+}
